@@ -657,7 +657,15 @@ static void output_manager_handle_done(void *data,
   struct wd_head *head = data;
   wl_list_for_each(head, &state->heads, link) {
     if (!head->enabled && head->mode == NULL && !wl_list_empty(&head->modes)) {
+      // Default to the preferred mode, or the last one if none is preferred
       struct wd_mode *mode = wl_container_of(head->modes.prev, mode, link);
+      struct wd_mode *m;
+      wl_list_for_each(m, &head->modes, link) {
+        if (m->preferred) {
+          mode = m;
+          break;
+        }
+      }
       head->custom_mode.width = mode->width;
       head->custom_mode.height = mode->height;
       head->custom_mode.refresh = mode->refresh;
